@@ -16,7 +16,7 @@ jobs:
       pull-requests: write
       id-token: write
       statuses: write
-    uses: awslabs/aws-crt-builder/.github/workflows/pre-merge-checks.yml@main
+    uses: azkrishpy/aws-crt-builder/.github/workflows/pre-merge-checks.yml@ci/pre-merge-no-creds-test
     with:
       lib-name: aws-c-s3
     secrets:
