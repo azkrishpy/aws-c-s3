@@ -214,10 +214,15 @@ struct aws_s3_meta_request {
      * 1) request_body_async_stream: if set, then async stream 1 part at a time
      * 2) request_body_parallel_stream: if set, then stream multiple parts in parallel
      * 3) request_body_using_async_writes: if set, then synchronously copy async_write data from 1 part at a time
-     * 4) initial_request_message's body_stream: else synchronously stream parts */
+     * 4) request_body: if set, the caller's memory holding the whole body (multipart PUT_OBJECT only). It's
+     *    added to the client's buffer pool as a pre-allocated buffer, so each part's buffer is already a view of
+     *    this memory at the part's offset and nothing is copied; parts are prepared in parallel. Set only once
+     *    the pool has accepted it, so destroy removes it from the pool exactly when it was added.
+     * 5) initial_request_message's body_stream: else synchronously stream parts */
     struct aws_async_input_stream *request_body_async_stream;
     struct aws_parallel_input_stream *request_body_parallel_stream;
     bool request_body_using_async_writes;
+    struct aws_byte_cursor request_body;
 
     /* Part size to use for uploads and downloads.  Passed down by the creating client. */
     const size_t part_size;
@@ -258,6 +263,10 @@ struct aws_s3_meta_request {
     struct aws_string *s3express_session_host;
     /* Is the meta request made to s3express bucket or not. */
     bool is_express;
+    /* Set when part ETags may not be an MD5 of the part data, so two uploads of the same part can get different ETags:
+     * SSE-KMS, DSSE-KMS and SSE-C uploads, and resumed uploads, whose encryption we can't tell. Only written before any
+     * UploadPart request is created. */
+    bool has_nondeterministic_part_etags;
     /* Is the meta request made over TLS (https) or plaintext (http). */
     bool is_https;
     /* If the buffer pool optimized for the specific size or not. */
@@ -265,6 +274,11 @@ struct aws_s3_meta_request {
 
     /* Track the number of requests being prepared for this meta request. */
     struct aws_atomic_var num_request_being_prepared;
+
+    /* Lock-free copy of synced_data.finish_result_set and finish_result.error_code: SIZE_MAX until the finish result
+     * is set, then its error code (AWS_ERROR_SUCCESS on success). Written once, under the lock, when the finish
+     * result is set. For code that must not take the lock, such as the body read loop. */
+    struct aws_atomic_var finish_error_code;
 
     struct {
         struct aws_mutex lock;
@@ -633,6 +647,15 @@ void aws_s3_meta_request_prepare_request(
 
 AWS_S3_API
 void aws_s3_meta_request_send_request(struct aws_s3_meta_request *meta_request, struct aws_s3_connection *connection);
+
+/* Whether UploadPart requests may use the first-byte timeout, which gives up on a part that was fully sent and
+ * uploads it again. S3 may still complete the abandoned upload after the new one, replacing the part. That is only
+ * harmless when both uploads get the same ETag. Otherwise CompleteMultipartUpload fails with InvalidPart, as the ETag
+ * we send no longer matches the stored part. Also false when retries are disabled, as the part can't be uploaded again.
+ * Only auto-ranged put parts qualify. An UploadPart sent as a DEFAULT meta request belongs to an upload whose
+ * encryption we can't see, as an SSE-KMS upload's UploadPart requests carry no SSE header. */
+AWS_S3_API
+bool aws_s3_meta_request_should_use_upload_part_timeout(const struct aws_s3_meta_request *meta_request);
 
 AWS_S3_API
 void aws_s3_meta_request_init_signing_date_time_default(
