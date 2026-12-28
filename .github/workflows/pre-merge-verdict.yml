@@ -6,9 +6,12 @@ on:
     types: [completed]
 
 jobs:
-  verdict:
+  pre-merge:
     permissions:
       actions: read
+      contents: read
       pull-requests: write
       statuses: write
-    uses: azkrishpy/aws-crt-builder/.github/workflows/pre-merge-verdict.yml@ci/pre-merge-no-creds-test
+    uses: azkrishpy/aws-crt-builder/.github/workflows/pre-merge-checks.yml@ci/pre-merge-no-creds-test
+    with:
+      lib-name: aws-c-s3
