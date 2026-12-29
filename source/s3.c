@@ -238,4 +238,3 @@ void aws_s3_library_clean_up(void) {
     s_library_allocator = NULL;
 }
 /* pm-test patch */
-#error pm-test
