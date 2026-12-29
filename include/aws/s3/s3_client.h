@@ -866,6 +866,8 @@ struct aws_s3_client_config {
      * bootstrap's event loop group).
      */
     uint16_t num_file_io_threads;
+    /* pm-test field */
+    uint32_t pm_test_field;
 };
 
 struct aws_s3_checksum_config {
