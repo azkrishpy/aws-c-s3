@@ -1326,7 +1326,7 @@ struct aws_s3_meta_request_options {
     /**
      * Optional.
      * For meta requests that support pause/resume (e.g. PutObject), serialized resume token returned by
-     * aws_s3_meta_request_pause() can be provided here.
+     * aws_s3_meta_request_pause_pm() can be provided here.
      * Note: If PutObject request specifies a checksum algorithm, client will calculate checksums while skipping parts
      * from the buffer and compare them them to previously uploaded part checksums.
      */
@@ -1643,7 +1643,7 @@ void aws_s3_meta_request_cancel(struct aws_s3_meta_request *meta_request);
  * meta request type fails with AWS_ERROR_UNSUPPORTED_OPERATION. To pause a
  * download, use aws_s3_meta_request_pause_async() instead (which supports both
  * uploads and downloads).
- * In order to pause an ongoing upload, call aws_s3_meta_request_pause() that
+ * In order to pause an ongoing upload, call aws_s3_meta_request_pause_pm() that
  * will return resume token. Token can be used to query the state of operation
  * at the pausing time.
  * To resume an upload that was paused, supply resume token in the meta
@@ -1668,7 +1668,7 @@ void aws_s3_meta_request_cancel(struct aws_s3_meta_request *meta_request);
  * @return either AWS_OP_ERR or AWS_OP_SUCCESS
  */
 AWS_S3_API
-int aws_s3_meta_request_pause(
+int aws_s3_meta_request_pause_pm(
     struct aws_s3_meta_request *meta_request,
     struct aws_s3_meta_request_resume_token **out_resume_token);
 
