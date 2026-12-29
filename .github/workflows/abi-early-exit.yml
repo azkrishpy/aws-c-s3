@@ -1,0 +1,19 @@
+name: ABI early exit
+on: pull_request
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: old
+        continue-on-error: true
+        uses: awslabs/aws-crt-builder/.github/actions/check-abi@6e619a595994777ff220c3429786a245d9cf410e
+        with: { lib-name: aws-c-s3, base-ref: main, base-image: 'no-such-image:none' }
+      - id: new
+        continue-on-error: true
+        uses: azkrishpy/aws-crt-builder/.github/actions/check-abi@ci/pre-merge-no-creds-test
+        with: { lib-name: aws-c-s3, base-ref: main, base-image: 'no-such-image:none' }
+      - run: |
+          echo "old=${{ steps.old.outcome }} new=${{ steps.new.outcome }}"
+          [[ "${{ steps.old.outcome }}" == success && "${{ steps.new.outcome }}" == failure ]]
