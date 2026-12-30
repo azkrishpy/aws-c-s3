@@ -1278,4 +1278,3 @@ void aws_s3_add_user_agent_header(
     aws_s3_apply_user_agent_header(&fake, message);
     aws_byte_buf_clean_up(&fake.cached_user_agent);
 }
-#error pm-test
