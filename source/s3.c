@@ -240,3 +240,4 @@ void aws_s3_library_clean_up(void) {
 /* pm-test r2 stale 2 */
 /* pm-test r7 patch */
 /* pm-test r8 c13a */
+/* pm-test r8 c13b */
