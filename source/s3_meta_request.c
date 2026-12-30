@@ -903,7 +903,7 @@ void aws_s3_meta_request_cancel(struct aws_s3_meta_request *meta_request) {
     aws_s3_client_schedule_process_work(meta_request->client);
 }
 
-int aws_s3_meta_request_pause_pm(
+int aws_s3_meta_request_pause(
     struct aws_s3_meta_request *meta_request,
     struct aws_s3_meta_request_resume_token **out_resume_token) {
     AWS_ERROR_PRECONDITION(meta_request);
