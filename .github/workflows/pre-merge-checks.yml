@@ -12,7 +12,6 @@ concurrency:
 jobs:
   pre-merge:
     permissions:
-      actions: read
       contents: read
       pull-requests: write
       id-token: write
