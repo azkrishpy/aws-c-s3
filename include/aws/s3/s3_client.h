@@ -1668,7 +1668,7 @@ void aws_s3_meta_request_cancel(struct aws_s3_meta_request *meta_request);
  * @return either AWS_OP_ERR or AWS_OP_SUCCESS
  */
 AWS_S3_API
-int aws_s3_meta_request_pause(
+int aws_s3_meta_request_pause_pm(
     struct aws_s3_meta_request *meta_request,
     struct aws_s3_meta_request_resume_token **out_resume_token);
 
